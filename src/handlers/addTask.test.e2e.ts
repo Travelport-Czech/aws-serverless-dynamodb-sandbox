@@ -35,6 +35,14 @@ test('POST /task rejects an invalid access token', async () => {
 test.each([
   ['a missing description', {}],
   ['a non-string description', { description: 10 }],
+  [
+    'an object with an invalid length property',
+    { description: { length: { toString: 0, valueOf: 0 } } },
+  ],
+  [
+    'a description exceeding the UTF-16 length limit',
+    { description: '😀'.repeat(501) },
+  ],
 ])('POST /task rejects %s', async (_scenario, body) => {
   const response = await fetch(`${url}/task`, {
     method: 'POST',
